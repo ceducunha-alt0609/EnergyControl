@@ -1,0 +1,71 @@
+<!-- ============================================================
+  INTEGRAÇÃO PWA — Energia Condomínio
+  Cole este bloco dentro do <head> de TODAS as páginas HTML
+  ============================================================ -->
+
+<!-- 1. Manifesto -->
+<link rel="manifest" href="/manifest.json">
+
+<!-- 2. Meta tags iOS (Safari não lê o manifest completamente) -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Energia">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+
+<!-- 3. Cor da barra de endereço (Chrome Android) -->
+<meta name="theme-color" content="#639922">
+
+
+<!-- ============================================================
+  Cole este bloco antes do </body> em TODAS as páginas HTML
+  ============================================================ -->
+<script>
+  // Registra o Service Worker
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then(reg => console.log('[PWA] SW registrado:', reg.scope))
+        .catch(err => console.warn('[PWA] Falha ao registrar SW:', err));
+    });
+  }
+
+  // Banner de instalação — captura o evento e exibe botão customizado
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    // Mostra o botão de instalação se existir na página
+    const btn = document.getElementById('pwa-install-btn');
+    if (btn) btn.style.display = 'flex';
+  });
+
+  window.addEventListener('appinstalled', () => {
+    console.log('[PWA] App instalado com sucesso!');
+    deferredPrompt = null;
+    const btn = document.getElementById('pwa-install-btn');
+    if (btn) btn.style.display = 'none';
+  });
+
+  // Chame esta função no clique do seu botão de instalação
+  window.installPWA = async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    console.log('[PWA] Resultado da instalação:', outcome);
+    deferredPrompt = null;
+  };
+</script>
+
+<!-- Botão de instalação (opcional — cole onde quiser no layout) -->
+<!--
+<button id="pwa-install-btn"
+  onclick="installPWA()"
+  style="display:none; align-items:center; gap:.5rem; background:#639922;
+         color:#fff; border:none; border-radius:8px; padding:.6rem 1.2rem;
+         font-size:.9rem; font-weight:600; cursor:pointer;">
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+    <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+  </svg>
+  Instalar app
+</button>
+-->
