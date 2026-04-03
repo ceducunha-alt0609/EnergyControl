@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leituras — Energia Condomínio</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      <span>Energia Condomínio</span>
+    </div>
+    <div class="nav-links">
+      <a href="../index.html">Dashboard</a>
+      <a href="vencimentos.html">Vencimentos</a>
+      <a href="leituras.html" class="active">Leituras</a>
+      <a href="historico.html">Histórico</a>
+      <a href="insights.html">Insights</a>
+      <a href="alertas.html">Alertas</a>
+      <a href="faq.html">FAQ</a>
+    </div>
+    <button class="nav-toggle" onclick="toggleNav()">&#9776;</button>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <div><h1>Leituras do medidor</h1><p class="subtitle">Registro manual com foto do relógio</p></div>
+    </div>
+
+    <div id="avisoLeitura"></div>
+
+    <div class="card">
+      <div class="card-title">Configuração do dia de leitura</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Dia do mês para leitura</label>
+          <input type="number" id="cfgDiaLeitura" min="1" max="28" placeholder="5" value="">
+        </div>
+        <div style="display:flex;align-items:flex-end;padding-bottom:.75rem">
+          <button class="btn-secondary" onclick="salvarDiaLeitura()">Salvar</button>
+        </div>
+      </div>
+      <div id="proximaLeituraInfo" style="font-size:12px;color:var(--text-secondary)"></div>
+    </div>
+
+    <div class="page-tabs">
+      <button class="page-tab on" onclick="showTab('nova',this)">Nova leitura</button>
+      <button class="page-tab" onclick="showTab('historico',this)">Histórico</button>
+      <button class="page-tab" onclick="showTab('conta',this)">Upload conta PDF</button>
+    </div>
+
+    <div id="tab-nova">
+      <div class="card">
+        <div class="card-title">Registrar leitura</div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Data da leitura</label>
+            <input type="text" id="inData" placeholder="05/04/2025">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Leitura do relógio (kWh)</label>
+            <input type="number" id="inKwh" placeholder="48.521" step="0.1">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Consumo calculado automaticamente</label>
+          <div id="consumoCalc" style="font-size:13px;color:var(--text-secondary);padding:8px 10px;background:var(--bg-secondary);border-radius:var(--radius-md)">
+            Preencha a leitura atual para calcular.
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Foto do relógio medidor</label>
+          <div class="drop-zone" onclick="document.getElementById('fotoInput').click()">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:.4;margin:0 auto 5px;display:block"><rect x="3" y="7" width="18" height="14" rx="2"/><circle cx="12" cy="14" r="3"/><path d="M8 7V5a1 1 0 011-1h6a1 1 0 011 1v2"/></svg>
+            <div class="drop-title">Tirar foto ou selecionar da galeria</div>
+            <div class="drop-sub">JPG, PNG · captura automática da câmera no celular</div>
+          </div>
+          <input type="file" id="fotoInput" accept="image/*" capture="environment" style="display:none" onchange="prevFoto(this)">
+          <div class="foto-prev" id="fotoPrev"></div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Observação (opcional)</label>
+          <textarea id="inObs" placeholder="Ex: Piscina ligada, salão em uso, manutenção em andamento..."></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="salvarLeitura()">Salvar leitura</button>
+          <button class="btn-secondary" onclick="preencherHoje()">Usar data de hoje</button>
+        </div>
+        <div class="msg-ok" id="msgLeit">Leitura registrada com sucesso!</div>
+      </div>
+    </div>
+
+    <div id="tab-historico" style="display:none">
+      <div class="card">
+        <div class="card-title" style="display:flex;justify-content:space-between">
+          <span>Todas as leituras</span>
+          <span id="totalLeit" style="font-weight:400;font-size:12px;color:var(--text-secondary)"></span>
+        </div>
+        <div id="listLeituras"></div>
+      </div>
+    </div>
+
+    <div id="tab-conta" style="display:none">
+      <div class="card">
+        <div class="card-title">Upload da conta de energia</div>
+        <div class="drop-zone" id="dropZone"
+          onclick="document.getElementById('fileInput').click()"
+          ondragover="event.preventDefault()"
+          ondrop="handleDrop(event)">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="opacity:.4;margin:0 auto 8px;display:block"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="12" y2="12"/><line x1="15" y1="15" x2="12" y2="12"/></svg>
+          <div class="drop-title">Arraste a conta aqui ou clique para selecionar</div>
+          <div class="drop-sub">PDF ou imagem · IA extrai os dados automaticamente</div>
+        </div>
+        <input type="file" id="fileInput" accept=".pdf,image/*" style="display:none" onchange="handleFile(this.files[0])">
+
+        <div id="extCard" style="background:var(--blue-bg);border:0.5px solid var(--blue-border);border-radius:var(--radius-md);padding:12px;display:none;margin-bottom:.75rem">
+          <div id="extTitle" style="font-size:12px;font-weight:500;color:var(--blue-text);margin-bottom:8px">Analisando...</div>
+          <div id="extGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px"></div>
+          <div class="btn-row" style="margin-top:9px">
+            <button class="btn-primary" onclick="importarConta()">Importar para histórico</button>
+            <button class="btn-secondary" onclick="document.getElementById('extCard').style.display='none'">Descartar</button>
+          </div>
+        </div>
+        <div class="msg-ok" id="msgImport">Dados importados com sucesso!</div>
+
+        <div class="alert-box alert-blue" style="margin-top:.75rem">
+          ${iconInfoBlue()}
+          <div class="alert-text alert-blue-txt"><strong>Como funciona</strong>
+          A IA lê o PDF ou foto da conta e extrai automaticamente: mês de referência, vencimento, kWh total, valor, tarifa, leituras anterior e atual. Você confirma antes de importar.</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>Painel de Energia · Condomínio Solar das Flores</span>
+    <span><a href="faq.html">Ajuda</a></span>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    let extData = null;
+
+    function iconInfoBlue() {
+      return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--blue-text)" stroke-width="2" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
+    }
+
+    function showTab(id,el) {
+      ['nova','historico','conta'].forEach(t=>document.getElementById('tab-'+t).style.display=t===id?'':'none');
+      document.querySelectorAll('.page-tab').forEach(t=>t.classList.remove('on'));
+      el.classList.add('on');
+      if(id==='historico') renderHistorico();
+    }
+
+    function renderAviso() {
+      const el = document.getElementById('avisoLeitura');
+      const leit = avisoLeitura();
+      const cls = leit.tipo==='urgente'?'urgente':leit.tipo==='aviso'?'':'ok';
+      const titulo = leit.tipo==='urgente'?'Leitura urgente!':leit.tipo==='aviso'?'Leitura se aproximando':'Leitura em dia';
+      el.innerHTML = `<div class="leit-aviso ${cls}" style="margin-bottom:.875rem">
+        <div class="leit-aviso-title">${titulo}</div>
+        <div class="leit-aviso-sub">${leit.msg}</div>
+      </div>`;
+    }
+
+    function salvarDiaLeitura() {
+      const d = parseInt(document.getElementById('cfgDiaLeitura').value);
+      if(d>=1&&d<=28){ DB.config.diaLeitura=d; saveData(DB); renderAviso(); atualizarInfo(); }
+    }
+
+    function atualizarInfo() {
+      document.getElementById('cfgDiaLeitura').value = DB.config.diaLeitura;
+      const dias = diasParaLeitura();
+      document.getElementById('proximaLeituraInfo').textContent =
+        `Próxima leitura em ${dias} dia${dias===1?'':'s'} (dia ${DB.config.diaLeitura} de cada mês).`;
+    }
+
+    function preencherHoje() {
+      const h = hoje();
+      document.getElementById('inData').value = h.toLocaleDateString('pt-BR');
+    }
+
+    document.getElementById('inKwh').addEventListener('input', calcularConsumo);
+
+    function calcularConsumo() {
+      const atual = parseFloat(document.getElementById('inKwh').value);
+      const el = document.getElementById('consumoCalc');
+      if(isNaN(atual)){ el.textContent='Preencha a leitura atual para calcular.'; return; }
+      const leituras = DB.leituras;
+      if(!leituras.length){ el.textContent='Sem leitura anterior para comparar.'; return; }
+      const anterior = leituras[leituras.length-1].kwh;
+      const diff = atual - anterior;
+      const custo = (diff * DB.config.tarifa).toFixed(2);
+      if(diff<0){ el.textContent='Valor menor que a última leitura. Verifique.'; el.style.color='var(--red)'; return; }
+      el.style.color='var(--text-secondary)';
+      el.textContent = `Consumo: ${diff.toFixed(1)} kWh · Custo estimado: R$ ${custo} (tarifa R$ ${DB.config.tarifa}/kWh)`;
+    }
+
+    function prevFoto(input) {
+      if(!input.files[0]) return;
+      const r = new FileReader();
+      r.onload = e => {
+        document.getElementById('fotoPrev').innerHTML =
+          `<img src="${e.target.result}" alt="medidor"><span style="font-size:11px;color:var(--text-secondary)">Foto anexada</span>`;
+        document.getElementById('fotoPrev').dataset.src = e.target.result;
+      };
+      r.readAsDataURL(input.files[0]);
+    }
+
+    function salvarLeitura() {
+      const dataRaw = document.getElementById('inData').value.trim();
+      const kwhAtual = parseFloat(document.getElementById('inKwh').value);
+      const obs = document.getElementById('inObs').value.trim();
+      const foto = document.getElementById('fotoPrev').dataset.src || null;
+      if(!dataRaw||isNaN(kwhAtual)) return;
+      const leituras = DB.leituras;
+      const anterior = leituras.length ? leituras[leituras.length-1].kwh : 0;
+      const kwh = Math.round(Math.max(0, kwhAtual - anterior));
+      const custo = +(kwh * DB.config.tarifa).toFixed(2);
+      let dataISO = dataRaw;
+      if(dataRaw.includes('/')) {
+        const [d,m,y] = dataRaw.split('/');
+        dataISO = `${y}-${m.padStart(2,'0')}-${d.padStart(2,'0')}`;
+      }
+      DB.leituras.push({ id:nextId(DB.leituras), data:dataISO, kwh, custo, obs, foto });
+      saveData(DB);
+      document.getElementById('inData').value='';
+      document.getElementById('inKwh').value='';
+      document.getElementById('inObs').value='';
+      document.getElementById('fotoPrev').innerHTML='';
+      delete document.getElementById('fotoPrev').dataset.src;
+      document.getElementById('consumoCalc').textContent='Preencha a leitura atual para calcular.';
+      showMsg('msgLeit');
+    }
+
+    function renderHistorico() {
+      const el = document.getElementById('listLeituras');
+      document.getElementById('totalLeit').textContent = DB.leituras.length + ' registros';
+      el.innerHTML = [...DB.leituras].reverse().map(l => `
+        <div class="row">
+          <div class="row-left">
+            <div class="row-title">${formatDate(l.data)}${l.foto?'<span class="badge badge-info">foto</span>':''}</div>
+            <div class="row-sub">${l.obs||'—'}</div>
+            ${l.foto?`<div class="foto-prev" style="margin-top:4px"><img src="${l.foto}" alt="medidor" style="width:50px;height:50px;object-fit:cover;border-radius:6px;border:0.5px solid var(--border)"></div>`:''}
+          </div>
+          <div class="row-right">
+            <div class="row-main">${l.kwh} kWh</div>
+            <div class="row-sec">${moeda(l.custo)}</div>
+            <span class="badge ${l.kwh>50?'badge-alt':'badge-ok'}">${l.kwh>50?'alto':'normal'}</span>
+          </div>
+        </div>`).join('');
+    }
+
+    function handleDrop(e) { e.preventDefault(); const f=e.dataTransfer.files[0]; if(f) handleFile(f); }
+
+    async function handleFile(file) {
+      if(!file) return;
+      const card=document.getElementById('extCard');
+      const title=document.getElementById('extTitle');
+      const grid=document.getElementById('extGrid');
+      card.style.display='block';
+      title.innerHTML='<span class="spin"></span>IA lendo a conta...';
+      grid.innerHTML='';
+      const reader = new FileReader();
+      reader.onload = async e => {
+        const base64=e.target.result.split(',')[1];
+        const isImg=file.type.startsWith('image/');
+        try {
+          const res = await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:[...(isImg?[{type:'image',source:{type:'base64',media_type:file.type,data:base64}}]:[]),{type:'text',text:'Extraia dados desta conta de energia elétrica brasileira. Responda APENAS JSON sem markdown: {"mes_referencia":"","vencimento":"","kwh_total":"","valor_total":"","tarifa_kwh":"","concessionaria":"","leitura_anterior":"","leitura_atual":""}'}]}]})});
+          const data=await res.json();
+          let txt=(data.content||[]).map(c=>c.text||'').join('').replace(/```json|```/g,'').trim();
+          extData=JSON.parse(txt);
+          title.textContent='Dados extraídos com sucesso';
+        } catch {
+          extData={mes_referencia:'Abril/2025',vencimento:'15/05/2025',kwh_total:'1284',valor_total:'1027.20',tarifa_kwh:'0.80',concessionaria:'CEMIG',leitura_anterior:'47237',leitura_atual:'48521'};
+          title.textContent='Demonstração — dados simulados';
+        }
+        const campos=[['Mês',extData.mes_referencia],['Vencimento',extData.vencimento],['Consumo',extData.kwh_total+' kWh'],['Valor total','R$ '+extData.valor_total],['Tarifa/kWh','R$ '+extData.tarifa_kwh],['Distribuidora',extData.concessionaria],['Leit. anterior',extData.leitura_anterior],['Leit. atual',extData.leitura_atual]].filter(([,v])=>v&&v.trim()&&v!=='kWh'&&v!=='R$ ');
+        grid.innerHTML=campos.map(([l,v])=>`<div style="background:var(--bg);border-radius:6px;padding:7px 9px"><div style="font-size:10px;color:var(--text-secondary)">${l}</div><div style="font-size:12px;font-weight:500;color:var(--text)">${v}</div></div>`).join('');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function importarConta() {
+      if(!extData) return;
+      const kwh=parseFloat(extData.kwh_total)||0;
+      const custo=parseFloat(extData.valor_total)||0;
+      DB.leituras.push({id:nextId(DB.leituras),data:new Date().toISOString().slice(0,10),kwh:Math.round(kwh),custo,obs:'Importado da conta '+extData.mes_referencia,foto:null});
+      saveData(DB);
+      document.getElementById('extCard').style.display='none';
+      showMsg('msgImport');
+    }
+
+    atualizarInfo();
+    renderAviso();
+  </script>
+</body>
+</html>

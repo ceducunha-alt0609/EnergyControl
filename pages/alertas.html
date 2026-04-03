@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alertas — Energia Condomínio</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      <span>Energia Condomínio</span>
+    </div>
+    <div class="nav-links">
+      <a href="../index.html">Dashboard</a>
+      <a href="vencimentos.html">Vencimentos</a>
+      <a href="leituras.html">Leituras</a>
+      <a href="historico.html">Histórico</a>
+      <a href="insights.html">Insights</a>
+      <a href="alertas.html" class="active">Alertas</a>
+      <a href="faq.html">FAQ</a>
+    </div>
+    <button class="nav-toggle" onclick="toggleNav()">&#9776;</button>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <div><h1>Alertas e notificações</h1><p class="subtitle">WhatsApp, e-mail e avisos automáticos</p></div>
+    </div>
+
+    <div class="page-tabs">
+      <button class="page-tab on" onclick="showTab('whatsapp',this)">WhatsApp</button>
+      <button class="page-tab" onclick="showTab('email',this)">E-mail</button>
+      <button class="page-tab" onclick="showTab('config',this)">Configurações</button>
+    </div>
+
+    <div id="tab-whatsapp">
+      <div class="card">
+        <div class="card-title">Número do síndico</div>
+        <div class="form-group">
+          <label class="form-label">Número com DDD (WhatsApp)</label>
+          <input type="text" id="wppNum" placeholder="11 99999-0000">
+        </div>
+        <div class="toggle-row"><span class="toggle-label">Alerta ao atingir 70% da meta</span><label class="toggle"><input type="checkbox" id="wpp70" checked><span class="slider"></span></label></div>
+        <div class="toggle-row"><span class="toggle-label">Alerta ao atingir 90% da meta</span><label class="toggle"><input type="checkbox" id="wpp90" checked><span class="slider"></span></label></div>
+        <div class="toggle-row"><span class="toggle-label">Aviso de vencimento 7 dias antes</span><label class="toggle"><input type="checkbox" id="wppVenc7" checked><span class="slider"></span></label></div>
+        <div class="toggle-row"><span class="toggle-label">Aviso de vencimento 2 dias antes</span><label class="toggle"><input type="checkbox" id="wppVenc2" checked><span class="slider"></span></label></div>
+        <div class="toggle-row"><span class="toggle-label">Aviso de leitura (7 dias antes)</span><label class="toggle"><input type="checkbox" id="wppLeitura" checked><span class="slider"></span></label></div>
+        <div class="toggle-row"><span class="toggle-label">Resumo semanal às segundas</span><label class="toggle"><input type="checkbox" id="wppSemanal"><span class="slider"></span></label></div>
+        <div class="btn-row" style="margin-top:.875rem">
+          <button class="btn-primary" onclick="salvarAlertas();testarWpp()">Testar WhatsApp</button>
+          <button class="btn-secondary" onclick="salvarAlertas()">Salvar configurações</button>
+        </div>
+        <div class="msg-ok" id="msgWpp">WhatsApp aberto com mensagem de teste!</div>
+      </div>
+
+      <div class="alert-box alert-blue">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--blue-text)" stroke-width="2" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <div class="alert-text" style="color:var(--blue-text)"><strong>Como funcionam os alertas de WhatsApp</strong>
+        Ao clicar em "Testar WhatsApp", o app abre o WhatsApp Web com a mensagem já formatada. Basta clicar em enviar. Os alertas automáticos funcionam via link direto ao WhatsApp quando você acessa o painel.</div>
+      </div>
+    </div>
+
+    <div id="tab-email" style="display:none">
+      <div class="card">
+        <div class="card-title">E-mail do síndico</div>
+        <div class="form-group">
+          <label class="form-label">Endereço de e-mail</label>
+          <input type="email" id="emailSind" placeholder="sindico@condominio.com.br">
+        </div>
+        <div class="toggle-row"><span class="toggle-label">Relatório mensal automático</span><label class="toggle"><input type="checkbox" id="emailRel" checked><span class="slider"></span></label></div>
+        <div class="toggle-row"><span class="toggle-label">Alerta de vencimento por e-mail</span><label class="toggle"><input type="checkbox" id="emailVenc" checked><span class="slider"></span></label></div>
+        <div class="toggle-row"><span class="toggle-label">Insights mensais de consumo</span><label class="toggle"><input type="checkbox" id="emailInsights" checked><span class="slider"></span></label></div>
+        <div class="btn-row" style="margin-top:.875rem">
+          <button class="btn-primary" onclick="salvarAlertas();testarEmail()">Enviar e-mail de teste</button>
+          <button class="btn-secondary" onclick="salvarAlertas()">Salvar</button>
+        </div>
+        <div class="msg-ok" id="msgEmail">Cliente de e-mail aberto!</div>
+      </div>
+    </div>
+
+    <div id="tab-config" style="display:none">
+      <div class="card">
+        <div class="card-title">Dados do condomínio e medidor</div>
+        <div class="form-group">
+          <label class="form-label">Nome do condomínio</label>
+          <input type="text" id="cfgNome" placeholder="Condomínio Solar das Flores">
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Número do medidor</label>
+            <input type="text" id="cfgMedidor" placeholder="47.321-8">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Distribuidora</label>
+            <input type="text" id="cfgDistrib" placeholder="CEMIG">
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Tarifa (R$/kWh)</label>
+            <input type="number" id="cfgTarifa" step="0.01" placeholder="0.80">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Meta mensal (kWh)</label>
+            <input type="number" id="cfgMeta" placeholder="1500">
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Dia da leitura mensal</label>
+            <input type="number" id="cfgDiaLeit" min="1" max="28" placeholder="5">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Dia do vencimento</label>
+            <input type="number" id="cfgDiaVenc" min="1" max="28" placeholder="15">
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="salvarConfig()">Salvar configurações</button>
+          <button class="btn-secondary" onclick="exportarDados()">Exportar backup JSON</button>
+          <button class="btn-secondary" style="color:var(--red-text);border-color:var(--red-border)" onclick="confirmarReset()">Resetar dados</button>
+        </div>
+        <div class="msg-ok" id="msgConfig">Configurações salvas!</div>
+      </div>
+
+      <div class="alert-box alert-blue">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--blue-text)" stroke-width="2" style="flex-shrink:0;margin-top:1px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <div class="alert-text" style="color:var(--blue-text)"><strong>Sobre o armazenamento</strong>
+        Todos os dados são salvos no <strong>localStorage</strong> do seu navegador — nada vai para servidores externos. Use "Exportar backup JSON" regularmente para não perder os dados.</div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>Painel de Energia · Condomínio Solar das Flores</span>
+    <span><a href="faq.html">Ajuda</a></span>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    function showTab(id,el) {
+      ['whatsapp','email','config'].forEach(t=>document.getElementById('tab-'+t).style.display=t===id?'':'none');
+      document.querySelectorAll('.page-tab').forEach(t=>t.classList.remove('on'));
+      el.classList.add('on');
+    }
+
+    function carregar() {
+      document.getElementById('wppNum').value = DB.config.wppNumero||'';
+      document.getElementById('emailSind').value = DB.config.emailSindico||'';
+      document.getElementById('wpp70').checked = DB.alertas.wpp70;
+      document.getElementById('wpp90').checked = DB.alertas.wpp90;
+      document.getElementById('wppVenc7').checked = DB.alertas.wppVenc7;
+      document.getElementById('wppVenc2').checked = DB.alertas.wppVenc2;
+      document.getElementById('wppLeitura').checked = DB.alertas.wppLeitura;
+      document.getElementById('wppSemanal').checked = DB.alertas.wppSemanal;
+      document.getElementById('emailRel').checked = DB.alertas.emailRelatorio;
+      document.getElementById('emailVenc').checked = DB.alertas.emailVenc;
+      document.getElementById('emailInsights').checked = DB.alertas.emailInsights;
+      document.getElementById('cfgNome').value = DB.config.condNome||'';
+      document.getElementById('cfgMedidor').value = DB.config.medidor||'';
+      document.getElementById('cfgDistrib').value = DB.config.distribuidora||'';
+      document.getElementById('cfgTarifa').value = DB.config.tarifa||'';
+      document.getElementById('cfgMeta').value = DB.config.metaMensal||'';
+      document.getElementById('cfgDiaLeit').value = DB.config.diaLeitura||'';
+      document.getElementById('cfgDiaVenc').value = DB.config.diaVencimento||'';
+    }
+
+    function salvarAlertas() {
+      DB.config.wppNumero = document.getElementById('wppNum').value.trim();
+      DB.config.emailSindico = document.getElementById('emailSind').value.trim();
+      DB.alertas.wpp70 = document.getElementById('wpp70').checked;
+      DB.alertas.wpp90 = document.getElementById('wpp90').checked;
+      DB.alertas.wppVenc7 = document.getElementById('wppVenc7').checked;
+      DB.alertas.wppVenc2 = document.getElementById('wppVenc2').checked;
+      DB.alertas.wppLeitura = document.getElementById('wppLeitura').checked;
+      DB.alertas.wppSemanal = document.getElementById('wppSemanal').checked;
+      DB.alertas.emailRelatorio = document.getElementById('emailRel').checked;
+      DB.alertas.emailVenc = document.getElementById('emailVenc').checked;
+      DB.alertas.emailInsights = document.getElementById('emailInsights').checked;
+      saveData(DB);
+    }
+
+    function salvarConfig() {
+      DB.config.condNome = document.getElementById('cfgNome').value.trim();
+      DB.config.medidor = document.getElementById('cfgMedidor').value.trim();
+      DB.config.distribuidora = document.getElementById('cfgDistrib').value.trim();
+      DB.config.tarifa = parseFloat(document.getElementById('cfgTarifa').value)||0.80;
+      DB.config.metaMensal = parseInt(document.getElementById('cfgMeta').value)||1500;
+      DB.config.diaLeitura = parseInt(document.getElementById('cfgDiaLeit').value)||5;
+      DB.config.diaVencimento = parseInt(document.getElementById('cfgDiaVenc').value)||15;
+      saveData(DB);
+      showMsg('msgConfig');
+    }
+
+    function testarWpp() {
+      const num = (DB.config.wppNumero||document.getElementById('wppNum').value||'11999990000').replace(/\D/g,'');
+      const full = num.startsWith('55')?num:'55'+num;
+      const pct = porcentagemMeta();
+      const proxVenc = diasParaVencimento();
+      const diasL = diasParaLeitura();
+      let txt = `*Painel Energia — ${DB.config.condNome}*\n\n`;
+      txt += `📊 Consumo: ${DB.mesAtual.kwh} kWh (${pct}% da meta)\n`;
+      if(proxVenc) txt += `⚠️ Vencimento: ${proxVenc.nome} em ${diasAte(proxVenc.data)} dias — ${moeda(proxVenc.valor)}\n`;
+      txt += `📅 Próxima leitura em ${diasL} dias (dia ${DB.config.diaLeitura})\n`;
+      txt += `\nMedidor: ${DB.config.medidor} · ${DB.config.distribuidora}`;
+      window.open(`https://wa.me/${full}?text=${encodeURIComponent(txt)}`,'_blank');
+      showMsg('msgWpp');
+    }
+
+    function testarEmail() {
+      const email = DB.config.emailSindico||document.getElementById('emailSind').value||'sindico@condominio.com.br';
+      const proxVenc = diasParaVencimento();
+      const pct = porcentagemMeta();
+      const sub = encodeURIComponent(`[Energia] Consumo ${pct}% da meta${proxVenc?' · Vencimento em '+diasAte(proxVenc.data)+' dias':''}`);
+      const body = encodeURIComponent(
+        `Olá Síndico,\n\nResumo do Painel de Energia — ${DB.config.condNome}:\n\n` +
+        `• Consumo atual: ${DB.mesAtual.kwh} kWh (${pct}% da meta de ${DB.config.metaMensal} kWh)\n` +
+        `• Custo aproximado: ${moeda(DB.mesAtual.kwh * DB.config.tarifa)}\n` +
+        (proxVenc?`• Próximo vencimento: ${proxVenc.nome} — ${moeda(proxVenc.valor)} em ${formatDate(proxVenc.data)}\n`:'') +
+        `• Próxima leitura: dia ${DB.config.diaLeitura} (em ${diasParaLeitura()} dias)\n\n` +
+        `Acesse o painel para detalhes completos.\n\n-- Sistema de Gestão de Energia`
+      );
+      window.location.href = `mailto:${email}?subject=${sub}&body=${body}`;
+      showMsg('msgEmail');
+    }
+
+    function confirmarReset() {
+      if(confirm('Tem certeza? Todos os dados serão apagados e os padrões restaurados.')) resetData();
+    }
+
+    carregar();
+  </script>
+</body>
+</html>

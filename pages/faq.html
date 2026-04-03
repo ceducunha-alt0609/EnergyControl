@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FAQ — Energia Condomínio</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      <span>Energia Condomínio</span>
+    </div>
+    <div class="nav-links">
+      <a href="../index.html">Dashboard</a>
+      <a href="vencimentos.html">Vencimentos</a>
+      <a href="leituras.html">Leituras</a>
+      <a href="historico.html">Histórico</a>
+      <a href="insights.html">Insights</a>
+      <a href="alertas.html">Alertas</a>
+      <a href="faq.html" class="active">FAQ</a>
+    </div>
+    <button class="nav-toggle" onclick="toggleNav()">&#9776;</button>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <div><h1>Perguntas frequentes</h1><p class="subtitle">Dúvidas sobre o uso do painel</p></div>
+    </div>
+
+    <div class="card" style="margin-bottom:.75rem">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:.875rem">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="faqSearch" placeholder="Buscar nas perguntas..." style="border:none;background:none;outline:none;font-size:14px;color:var(--text);width:100%;padding:0">
+      </div>
+    </div>
+
+    <div id="faqSections"></div>
+
+    <div class="card" style="margin-top:1rem">
+      <div class="card-title">Ainda com dúvidas?</div>
+      <p style="font-size:13px;color:var(--text-secondary);margin-bottom:1rem">Se sua pergunta não está aqui, você pode abrir uma issue no GitHub ou enviar sugestão de melhoria.</p>
+      <div class="btn-row">
+        <a href="https://github.com/seu-usuario/energia-condominio/issues" target="_blank" class="github-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="white"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+          Abrir issue no GitHub
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>Painel de Energia · Condomínio Solar das Flores</span>
+    <span>v1.0.0 · <a href="https://github.com/seu-usuario/energia-condominio" target="_blank">GitHub</a></span>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    const faqs = [
+      {
+        categoria: 'Primeiros passos',
+        itens: [
+          {
+            q: 'Como começo a usar o painel?',
+            a: `<p>Acesse o <strong>Dashboard</strong> e você já verá os dados de exemplo. Para personalizar:</p>
+            <ul>
+              <li>Vá em <strong>Alertas → Configurações</strong> e preencha o nome do condomínio, medidor, tarifa e metas.</li>
+              <li>Em <strong>Leituras</strong>, configure o dia do mês da leitura e registre a primeira leitura.</li>
+              <li>Em <strong>Vencimentos</strong>, adicione as contas que precisam ser pagas.</li>
+            </ul>`
+          },
+          {
+            q: 'Os dados ficam salvos onde?',
+            a: `<p>Todos os dados são salvos no <strong>localStorage</strong> do seu navegador — nenhuma informação vai para servidores externos. Isso significa:</p>
+            <ul>
+              <li>Os dados ficam no dispositivo que você está usando.</li>
+              <li>Se limpar o histórico do navegador, os dados podem ser perdidos.</li>
+              <li>Use <strong>Exportar backup JSON</strong> regularmente em Alertas → Configurações.</li>
+            </ul>`
+          },
+          {
+            q: 'Posso usar em mais de um dispositivo?',
+            a: `<p>Não automaticamente. Como os dados ficam no localStorage, cada dispositivo tem sua própria cópia. Para sincronizar:</p>
+            <ul>
+              <li>Exporte o JSON em um dispositivo.</li>
+              <li>Edite o arquivo <code>js/data.js</code> com os dados exportados.</li>
+              <li>Suba no GitHub Pages para acessar de qualquer lugar.</li>
+            </ul>`
+          }
+        ]
+      },
+      {
+        categoria: 'Leituras',
+        itens: [
+          {
+            q: 'Como funciona o aviso de proximidade de leitura?',
+            a: `<p>O painel calcula automaticamente quantos dias faltam para o dia de leitura configurado. Os avisos aparecem assim:</p>
+            <ul>
+              <li><strong>Mais de 7 dias:</strong> ícone verde discreto.</li>
+              <li><strong>De 3 a 7 dias:</strong> aviso laranja "Leitura se aproximando".</li>
+              <li><strong>1 a 2 dias:</strong> aviso vermelho "Leitura urgente".</li>
+            </ul>
+            <p>Configure o dia da leitura em <strong>Leituras → Configuração do dia de leitura</strong>.</p>`
+          },
+          {
+            q: 'O que é o consumo calculado automaticamente?',
+            a: `<p>Quando você preenche a leitura do relógio (kWh acumulado), o painel subtrai automaticamente da última leitura registrada e calcula o consumo do período, além do custo estimado com base na tarifa configurada.</p>`
+          },
+          {
+            q: 'Posso adicionar foto do relógio?',
+            a: `<p>Sim! Na aba <strong>Leituras → Nova leitura</strong>, clique no campo de foto. No celular, a câmera abre automaticamente. No computador, você pode selecionar uma imagem da galeria. A foto fica vinculada ao registro e aparece no histórico.</p>`
+          },
+          {
+            q: 'Como funciona o upload da conta de energia?',
+            a: `<p>Em <strong>Leituras → Upload conta PDF</strong>, arraste ou selecione o PDF ou foto da conta. A IA lê o documento e extrai: mês, vencimento, kWh, valor, tarifa, distribuidora e leituras. Você confirma antes de importar os dados.</p>
+            <p><em>Nota: requer conexão com a API do Claude. Funciona melhor dentro do claude.ai.</em></p>`
+          }
+        ]
+      },
+      {
+        categoria: 'Vencimentos',
+        itens: [
+          {
+            q: 'Como adicionar uma conta ou contrato?',
+            a: `<p>Vá em <strong>Vencimentos → Novo +</strong>, preencha descrição, data, valor e tipo. O sistema ordena automaticamente por urgência e muda a cor conforme se aproxima do vencimento.</p>`
+          },
+          {
+            q: 'O que significa cada cor no calendário de vencimentos?',
+            a: `<ul>
+              <li><strong>Vermelho:</strong> vence em 0 a 2 dias ou já venceu.</li>
+              <li><strong>Laranja:</strong> vence em 3 a 7 dias.</li>
+              <li><strong>Azul:</strong> vence em 8 a 15 dias.</li>
+              <li><strong>Cinza:</strong> mais de 15 dias.</li>
+              <li><strong>Verde:</strong> já foi pago/quitado.</li>
+            </ul>`
+          },
+          {
+            q: 'Como marcar uma conta como paga?',
+            a: `<p>Na aba <strong>Pendentes</strong>, clique no botão "Marcar pago" ao lado do vencimento. Ele será movido para a aba <strong>Pagos</strong>.</p>`
+          }
+        ]
+      },
+      {
+        categoria: 'Alertas e notificações',
+        itens: [
+          {
+            q: 'Como funcionam os alertas de WhatsApp?',
+            a: `<p>Configure seu número em <strong>Alertas → WhatsApp</strong>. Ao clicar em "Testar WhatsApp", o app abre o WhatsApp Web com uma mensagem já formatada contendo o resumo do painel (consumo, vencimentos, leitura pendente). Basta enviar.</p>`
+          },
+          {
+            q: 'Como enviar o relatório por e-mail?',
+            a: `<p>Em <strong>Alertas → E-mail</strong>, cadastre seu e-mail e clique em "Enviar e-mail de teste". Isso abre seu cliente de e-mail (Gmail, Outlook, etc.) com o assunto e corpo já preenchidos. Você só precisar clicar em enviar.</p>`
+          },
+          {
+            q: 'Os alertas são automáticos?',
+            a: `<p>Os alertas de WhatsApp e e-mail são semi-automáticos: o painel gera a mensagem formatada, mas você precisa clicar para enviar. Para automação completa (envio sem clicar), seria necessário um servidor backend ou integração com serviços como Twilio ou SendGrid — algo para versões futuras.</p>`
+          }
+        ]
+      },
+      {
+        categoria: 'GitHub e hospedagem',
+        itens: [
+          {
+            q: 'Como subir o painel no GitHub Pages?',
+            a: `<ol>
+              <li>Crie uma conta no <a href="https://github.com" target="_blank">GitHub</a> se ainda não tiver.</li>
+              <li>Crie um novo repositório público chamado <code>energia-condominio</code>.</li>
+              <li>Faça o upload de todos os arquivos do projeto.</li>
+              <li>Vá em Settings → Pages → selecione Branch: main → Save.</li>
+              <li>Aguarde alguns minutos. O painel estará em: <code>https://seu-usuario.github.io/energia-condominio</code></li>
+            </ol>`
+          },
+          {
+            q: 'Preciso saber programar para usar?',
+            a: `<p>Não! Para o uso básico, basta abrir o arquivo <code>index.html</code> no navegador. Para subir no GitHub Pages, o processo é simples de arrastar e soltar arquivos pelo site do GitHub — sem linha de comando.</p>`
+          },
+          {
+            q: 'Posso personalizar o painel?',
+            a: `<p>Sim. Os principais arquivos para editar são:</p>
+            <ul>
+              <li><code>js/data.js</code> — dados padrão, configurações e funções utilitárias.</li>
+              <li><code>css/style.css</code> — cores, fontes e layout.</li>
+              <li>Cada página em <code>pages/</code> é independente e pode ser editada separadamente.</li>
+            </ul>`
+          },
+          {
+            q: 'O painel funciona offline?',
+            a: `<p>Sim para todas as funcionalidades básicas (leituras, vencimentos, histórico, alertas). A única função que requer internet é o upload de conta com extração por IA — que usa a API do Claude.</p>`
+          }
+        ]
+      }
+    ];
+
+    function renderFaq(filtro='') {
+      const container = document.getElementById('faqSections');
+      const f = filtro.toLowerCase();
+      let html = '';
+      faqs.forEach(sec => {
+        const itens = sec.itens.filter(i => !f || i.q.toLowerCase().includes(f) || i.a.toLowerCase().includes(f));
+        if(!itens.length) return;
+        html += `<div class="card" style="margin-bottom:.75rem">
+          <div class="card-title">${sec.categoria}</div>
+          <div class="faq-list">`;
+        itens.forEach((item,idx) => {
+          html += `<div class="faq-item">
+            <button class="faq-q" onclick="toggleFaq(this)">
+              ${item.q} <span class="faq-arrow">▾</span>
+            </button>
+            <div class="faq-a">${item.a}</div>
+          </div>`;
+        });
+        html += '</div></div>';
+      });
+      container.innerHTML = html || '<div class="card"><p style="font-size:13px;color:var(--text-secondary)">Nenhuma pergunta encontrada.</p></div>';
+    }
+
+    function toggleFaq(btn) {
+      const isOpen = btn.classList.contains('open');
+      // fecha todos
+      document.querySelectorAll('.faq-q.open').forEach(b=>{ b.classList.remove('open'); b.nextElementSibling.classList.remove('open'); });
+      if(!isOpen) { btn.classList.add('open'); btn.nextElementSibling.classList.add('open'); }
+    }
+
+    document.getElementById('faqSearch').addEventListener('input', e => renderFaq(e.target.value));
+
+    renderFaq();
+  </script>
+</body>
+</html>

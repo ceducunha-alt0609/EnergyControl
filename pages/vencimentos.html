@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vencimentos — Energia Condomínio</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      <span>Energia Condomínio</span>
+    </div>
+    <div class="nav-links">
+      <a href="../index.html">Dashboard</a>
+      <a href="vencimentos.html" class="active">Vencimentos</a>
+      <a href="leituras.html">Leituras</a>
+      <a href="historico.html">Histórico</a>
+      <a href="insights.html">Insights</a>
+      <a href="alertas.html">Alertas</a>
+      <a href="faq.html">FAQ</a>
+    </div>
+    <button class="nav-toggle" onclick="toggleNav()">&#9776;</button>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <div><h1>Vencimentos</h1><p class="subtitle">Contas, contratos e obrigações financeiras</p></div>
+    </div>
+
+    <div id="avisoVenc"></div>
+
+    <div class="page-tabs">
+      <button class="page-tab on" onclick="showTab('pendentes',this)">Pendentes</button>
+      <button class="page-tab" onclick="showTab('pagos',this)">Pagos</button>
+      <button class="page-tab" onclick="showTab('novo',this)">Novo +</button>
+    </div>
+
+    <div id="tab-pendentes">
+      <div class="card">
+        <div class="card-title" style="display:flex;justify-content:space-between">
+          <span>Próximos vencimentos</span>
+          <span id="totalPend" style="font-weight:400;font-size:12px;color:var(--text-secondary)"></span>
+        </div>
+        <div id="listPendentes"></div>
+      </div>
+    </div>
+
+    <div id="tab-pagos" style="display:none">
+      <div class="card">
+        <div class="card-title">Pagos / quitados</div>
+        <div id="listPagos"></div>
+      </div>
+    </div>
+
+    <div id="tab-novo" style="display:none">
+      <div class="card">
+        <div class="card-title">Adicionar vencimento</div>
+        <div class="form-group">
+          <label class="form-label">Descrição</label>
+          <input type="text" id="vNome" placeholder="Ex: Conta CEMIG Maio">
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Data de vencimento</label>
+            <input type="text" id="vData" placeholder="15/05/2025">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Valor (R$)</label>
+            <input type="number" id="vValor" placeholder="1027.20" step="0.01">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tipo</label>
+          <select id="vTipo">
+            <option>Conta de energia</option>
+            <option>Manutenção</option>
+            <option>Contrato de serviço</option>
+            <option>Taxa condominial</option>
+            <option>Seguro</option>
+            <option>Outro</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Observação (opcional)</label>
+          <textarea id="vObs" placeholder="Detalhes adicionais..."></textarea>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" onclick="adicionarVenc()">Adicionar vencimento</button>
+        </div>
+        <div class="msg-ok" id="msgVenc">Vencimento adicionado!</div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>Painel de Energia · Condomínio Solar das Flores</span>
+    <span><a href="faq.html">Ajuda</a></span>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    function showTab(id, el) {
+      ['pendentes','pagos','novo'].forEach(t => {
+        document.getElementById('tab-'+t).style.display = t===id?'':'none';
+      });
+      document.querySelectorAll('.page-tab').forEach(t=>t.classList.remove('on'));
+      el.classList.add('on');
+    }
+
+    function renderPendentes() {
+      const sorted = DB.vencimentos.filter(v=>!v.pago).sort((a,b)=>diasAte(a.data)-diasAte(b.data));
+      const total = sorted.reduce((acc,v)=>acc+v.valor,0);
+      document.getElementById('totalPend').textContent = 'Total: ' + moeda(total);
+      document.getElementById('listPendentes').innerHTML = sorted.length
+        ? sorted.map(v => vencRowFull(v)).join('')
+        : '<p style="font-size:13px;color:var(--text-secondary);padding:8px 0">Nenhum vencimento pendente.</p>';
+    }
+
+    function renderPagos() {
+      const pagos = DB.vencimentos.filter(v=>v.pago);
+      document.getElementById('listPagos').innerHTML = pagos.length
+        ? pagos.map(v => vencRowFull(v)).join('')
+        : '<p style="font-size:13px;color:var(--text-secondary);padding:8px 0">Nenhum pagamento registrado.</p>';
+    }
+
+    function vencRowFull(v) {
+      const d = diasAte(v.data);
+      const [dd,mm] = formatDate(v.data).split('/');
+      const meses = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+      const mAbr = meses[parseInt(mm)-1];
+      let bg='#F1EFE8',cor='#5F5E5A',bCls='badge-neu',bTxt=d>=0?d+' dias':'Vencido';
+      if(v.pago){bg='#EAF3DE';cor='#3B6D11';bCls='badge-ok';bTxt='Pago';}
+      else if(d<=0){bg='#FCEBEB';cor='#A32D2D';bCls='badge-urg';bTxt='Vencido';}
+      else if(d<=2){bg='#FCEBEB';cor='#A32D2D';bCls='badge-urg';bTxt='Urgente';}
+      else if(d<=7){bg='#FAEEDA';cor='#854F0B';bCls='badge-alt';bTxt=d+' dias';}
+      else if(d<=15){bg='#E6F1FB';cor='#185FA5';bCls='badge-info';bTxt=d+' dias';}
+      return `<div class="venc-item">
+        <div class="venc-day-box" style="background:${bg}">
+          <div class="venc-day-n" style="color:${cor}">${dd}</div>
+          <div class="venc-day-m" style="color:${cor}">${mAbr}</div>
+        </div>
+        <div class="venc-info">
+          <div class="venc-nome">${v.nome}</div>
+          <div class="venc-det">${v.tipo}${v.obs?' · '+v.obs:''}</div>
+        </div>
+        <div class="venc-val" style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+          <div class="venc-r">${moeda(v.valor)}</div>
+          <span class="badge ${bCls}">${bTxt}</span>
+          ${!v.pago?`<button onclick="marcarPago(${v.id})" style="font-size:10px;padding:2px 7px;border-radius:6px;background:none;border:0.5px solid var(--border-md);cursor:pointer;color:var(--text-secondary)">Marcar pago</button>`:''}
+        </div>
+      </div>`;
+    }
+
+    function marcarPago(id) {
+      const v = DB.vencimentos.find(x=>x.id===id);
+      if(v){ v.pago=true; saveData(DB); renderPendentes(); renderPagos(); }
+    }
+
+    function adicionarVenc() {
+      const nome = document.getElementById('vNome').value.trim();
+      const dataRaw = document.getElementById('vData').value.trim();
+      const valor = parseFloat(document.getElementById('vValor').value);
+      const tipo = document.getElementById('vTipo').value;
+      const obs = document.getElementById('vObs').value.trim();
+      if(!nome||!dataRaw||isNaN(valor)) return;
+      // normaliza para YYYY-MM-DD
+      let dataISO = dataRaw;
+      if(dataRaw.includes('/')) {
+        const [d,m,y] = dataRaw.split('/');
+        dataISO = `${y}-${m.padStart(2,'0')}-${d.padStart(2,'0')}`;
+      }
+      DB.vencimentos.push({ id:nextId(DB.vencimentos), nome, data:dataISO, valor, tipo, obs, pago:false });
+      saveData(DB);
+      ['vNome','vData','vValor','vObs'].forEach(id=>document.getElementById(id).value='');
+      showMsg('msgVenc');
+      renderPendentes();
+    }
+
+    function renderAvisos() {
+      const el = document.getElementById('avisoVenc');
+      const proxVenc = diasParaVencimento();
+      let html = '';
+      if(proxVenc){
+        const d = diasAte(proxVenc.data);
+        if(d<=7){
+          const cls=d<=2?'alert-red':'alert-amber', ic=d<=2?'#A32D2D':'#BA7517';
+          html+=`<div class="alert-box ${cls}">${iconAlert(ic)}<div class="alert-text"><strong>${proxVenc.nome} vence em ${Math.max(0,d)} dia${d===1?'':'s'}</strong>${moeda(proxVenc.valor)} — ${formatDate(proxVenc.data)}.</div></div>`;
+        }
+      }
+      el.innerHTML=html;
+    }
+
+    renderAvisos();
+    renderPendentes();
+    renderPagos();
+  </script>
+</body>
+</html>

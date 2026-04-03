@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel de Energia — Condomínio</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23639922'><path d='M13 2L3 14h9l-1 8 10-12h-9l1-8z'/></svg>">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      <span>Energia Condomínio</span>
+    </div>
+    <div class="nav-links">
+      <a href="index.html" class="active">Dashboard</a>
+      <a href="pages/vencimentos.html">Vencimentos</a>
+      <a href="pages/leituras.html">Leituras</a>
+      <a href="pages/historico.html">Histórico</a>
+      <a href="pages/insights.html">Insights</a>
+      <a href="pages/alertas.html">Alertas</a>
+      <a href="pages/faq.html">FAQ</a>
+    </div>
+    <button class="nav-toggle" onclick="toggleNav()">&#9776;</button>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Painel do Síndico</h1>
+        <p class="subtitle" id="condName">Condomínio Solar das Flores — Medidor MC-001</p>
+      </div>
+      <div class="live-badge">
+        <span class="live-dot"></span>Ao vivo
+      </div>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Consumo este mês</div>
+        <div class="metric-value" id="m-mes">1.284 kWh</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Potência atual</div>
+        <div class="metric-value amber" id="m-pot">5,8 kW</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Custo aprox.</div>
+        <div class="metric-value" id="m-custo">R$ 1.027</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Dias até vencimento</div>
+        <div class="metric-value red" id="m-venc">12 dias</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="prog-labels">
+        <span>Meta mensal: <span id="metaVal">1.500</span> kWh</span>
+        <span id="progPct">86% — faltam 216 kWh</span>
+      </div>
+      <div class="prog-track">
+        <div class="prog-fill fill-amber" id="progBar" style="width:86%"></div>
+      </div>
+    </div>
+
+    <div id="alertasHome"></div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Próximos vencimentos</div>
+        <div id="vencHome"></div>
+        <a href="pages/vencimentos.html" class="link-more">Ver todos →</a>
+      </div>
+      <div class="card">
+        <div class="card-title">Últimas leituras</div>
+        <div id="leitHome"></div>
+        <a href="pages/leituras.html" class="link-more">Registrar leitura →</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Consumo — últimos 6 meses</div>
+      <div style="position:relative;height:200px">
+        <canvas id="chartHome"></canvas>
+      </div>
+      <div class="chart-legend">
+        <span><span class="leg-sq" style="background:#3266ad"></span>kWh real</span>
+        <span><span class="leg-sq" style="background:#E24B4A;opacity:.6"></span>Meta</span>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>Painel de Energia · Condomínio Solar das Flores</span>
+    <span>v1.0.0 · <a href="pages/faq.html">Ajuda</a> · <a href="https://github.com/seu-usuario/energia-condominio" target="_blank">GitHub</a></span>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <script>
+    renderAlertasHome();
+    renderVencHome();
+    renderLeitHome();
+    initChartHome();
+    updatePotencia();
+  </script>
+</body>
+</html>

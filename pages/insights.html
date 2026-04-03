@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Insights — Energia Condomínio</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      <span>Energia Condomínio</span>
+    </div>
+    <div class="nav-links">
+      <a href="../index.html">Dashboard</a>
+      <a href="vencimentos.html">Vencimentos</a>
+      <a href="leituras.html">Leituras</a>
+      <a href="historico.html">Histórico</a>
+      <a href="insights.html" class="active">Insights</a>
+      <a href="alertas.html">Alertas</a>
+      <a href="faq.html">FAQ</a>
+    </div>
+    <button class="nav-toggle" onclick="toggleNav()">&#9776;</button>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <div><h1>Insights</h1><p class="subtitle">Análise inteligente do consumo energético</p></div>
+      <button class="btn-secondary" onclick="sendRelatorio()">Relatório IA ↗</button>
+    </div>
+
+    <div class="ins-grid">
+      <div class="ins-card" style="background:var(--amber-bg);border-color:var(--amber-border)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--amber)" stroke-width="2" style="margin-bottom:6px"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <div class="ins-title" style="color:var(--amber-text)">Consumo acelerado</div>
+        <div class="ins-desc" style="color:var(--amber-text)">Ritmo atual: <strong>46 kWh/dia</strong>. Projeção ao fim do mês: <strong id="projFim">—</strong> kWh.</div>
+        <div class="ins-trend" style="color:var(--amber)">+8% vs média histórica</div>
+      </div>
+      <div class="ins-card" style="background:var(--green-bg);border-color:var(--green-border)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2" style="margin-bottom:6px"><polyline points="22,7 13.5,15.5 8.5,10.5 2,17"/><polyline points="16,7 22,7 22,13"/></svg>
+        <div class="ins-title" style="color:var(--green-text)">Melhor mês recente</div>
+        <div class="ins-desc" style="color:var(--green-text)">Janeiro/25 foi o mais econômico com <strong>980 kWh</strong> — 35% abaixo da meta.</div>
+        <div class="ins-trend" style="color:var(--green)">Potencial: R$ 416/mês de economia</div>
+      </div>
+      <div class="ins-card" style="background:var(--red-bg);border-color:var(--red-border)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--red)" stroke-width="2" style="margin-bottom:6px"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <div class="ins-title" style="color:var(--red-text)">Pico preocupante</div>
+        <div class="ins-desc" style="color:var(--red-text)">Dezembro/24 atingiu <strong>1.490 kWh</strong> (99% da meta). Planeje redução para dezembro próximo.</div>
+        <div class="ins-trend" style="color:var(--red)">Risco de ultrapassar meta em dez/25</div>
+      </div>
+      <div class="ins-card" style="background:var(--purple-bg);border-color:var(--purple-border)">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--purple-text)" stroke-width="2" style="margin-bottom:6px"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <div class="ins-title" style="color:var(--purple-text)">Recomendação</div>
+        <div class="ins-desc" style="color:var(--purple-text)">Timer nas bombas d'água pode reduzir ~15%. Economia estimada: <strong>R$ 154/mês</strong>.</div>
+        <div class="ins-trend" style="color:var(--purple-text)">ROI em ~4 meses</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Score de eficiência energética</div>
+      <div class="score-wrap">
+        <svg width="90" height="90" viewBox="0 0 90 90">
+          <circle cx="45" cy="45" r="36" fill="none" stroke="var(--bg-secondary)" stroke-width="9"/>
+          <circle cx="45" cy="45" r="36" fill="none" stroke="var(--amber)" stroke-width="9"
+            stroke-dasharray="151 75" stroke-dashoffset="57" stroke-linecap="round"/>
+          <text x="45" y="42" text-anchor="middle" font-size="18" font-weight="500" fill="var(--amber-text)">67</text>
+          <text x="45" y="56" text-anchor="middle" font-size="10" fill="var(--amber)">Regular</text>
+        </svg>
+        <div class="score-text">
+          <p>O condomínio consome <strong>12% acima</strong> da média de condomínios similares no Brasil.</p>
+          <p style="margin-top:4px;color:var(--text-secondary);font-size:13px">Meta para score 80+: reduzir para 1.100 kWh/mês</p>
+          <div class="btn-row" style="margin-top:8px">
+            <button class="btn-secondary" onclick="sendRelatorio()" style="font-size:12px">Plano de ação IA ↗</button>
+          </div>
+        </div>
+      </div>
+      <div class="prog-labels"><span>0</span><span style="color:var(--amber)">Score atual: 67</span><span>100</span></div>
+      <div class="prog-track"><div class="prog-fill fill-amber" style="width:67%"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Comparativo mensal</div>
+      <div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:.75rem" id="compGrid"></div>
+      <div style="position:relative;height:180px"><canvas id="chartComp"></canvas></div>
+      <div class="chart-legend" style="margin-top:8px">
+        <span><span class="leg-sq" style="background:#3266ad"></span>kWh real</span>
+        <span><span class="leg-sq" style="background:#E24B4A;opacity:.6"></span>Meta</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Variação mês a mês</div>
+      <div id="varList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Dicas de economia para áreas comuns</div>
+      <div id="dicas"></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>Painel de Energia · Condomínio Solar das Flores</span>
+    <span><a href="faq.html">Ajuda</a></span>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <script>
+    function sendRelatorio() {
+      if(typeof sendPrompt==='function') {
+        sendPrompt('Gere um relatório mensal completo de energia com insights e recomendações para o Condomínio Solar das Flores ↗');
+      } else {
+        alert('Abra este app dentro do Claude.ai para usar o relatório IA.');
+      }
+    }
+
+    document.getElementById('projFim').textContent = projecaoFim();
+
+    const meses = DB.historico.map(h=>h.mes);
+    const consumos = DB.historico.map(h=>h.kwh);
+
+    // Comp grid
+    document.getElementById('compGrid').innerHTML = meses.map((m,i)=>{
+      const c=consumos[i],prev=consumos[i-1];
+      const bar=Math.max(8,Math.round((c/DB.config.metaMensal)*100));
+      const col=c>1400?'#E24B4A':c>1200?'#BA7517':'#3266ad';
+      let vb='';
+      if(i>0){const diff=Math.round(((c-prev)/prev)*100);const cls=diff>0?'var-up':diff<0?'var-dn':'var-eq';const sign=diff>0?'+':'';
+      vb=`<span class="var-badge ${cls}" style="font-size:9px;padding:1px 4px;border-radius:3px;display:inline-block;margin-top:2px;${diff>0?'background:#FCEBEB;color:#A32D2D':'background:#EAF3DE;color:#3B6D11'}">${sign}${diff}%</span>`;}
+      return `<div style="text-align:center">
+        <div style="font-size:10px;color:var(--text-secondary);margin-bottom:3px">${m}</div>
+        <div style="height:60px;display:flex;align-items:flex-end;justify-content:center">
+          <div style="width:100%;height:${bar}%;background:${col};border-radius:3px 3px 0 0"></div>
+        </div>
+        <div style="font-size:10px;color:var(--text-secondary);margin-top:3px">${c}</div>${vb}
+      </div>`;
+    }).join('');
+
+    // Variação
+    document.getElementById('varList').innerHTML = meses.slice(1).map((m,i)=>{
+      const prev=consumos[i],cur=consumos[i+1];
+      const diff=cur-prev,pct=Math.round((diff/prev)*100);
+      const up=diff>0,col=up?'var(--red)':'var(--green)',arrow=up?'▲':'▼';
+      return `<div class="row">
+        <div class="row-left"><div class="row-title">${m}</div><div class="row-sub">vs ${meses[i]}: ${prev} kWh</div></div>
+        <div class="row-right"><div class="row-main" style="color:${col}">${arrow} ${Math.abs(diff)} kWh</div><div class="row-sec" style="color:${col}">${up?'+':''}${pct}%</div></div>
+      </div>`;
+    }).join('');
+
+    // Dicas
+    const dicas = [
+      { icon:'💡', titulo:'Sensores de presença', desc:'Substituir interruptores manuais por sensores de presença no corredor e garagem reduz até 30% da iluminação.' },
+      { icon:'🕐', titulo:'Timer nas bombas', desc:'Programar as bombas d\'água para funcionar fora do horário de pico (21h–6h) reduz a tarifa e o consumo.' },
+      { icon:'🌱', titulo:'LED em todas as áreas', desc:'Trocar lâmpadas fluorescentes por LED reduz em até 60% o gasto com iluminação nas áreas comuns.' },
+      { icon:'🏊', titulo:'Capa para piscina', desc:'Usar capa térmica na piscina à noite reduz o consumo do aquecedor e da bomba de circulação.' },
+    ];
+    document.getElementById('dicas').innerHTML = dicas.map(d=>`
+      <div class="row">
+        <div class="row-left">
+          <div class="row-title" style="display:flex;align-items:center;gap:6px">
+            <span style="font-size:16px">${d.icon}</span>${d.titulo}
+          </div>
+          <div class="row-sub" style="margin-top:2px">${d.desc}</div>
+        </div>
+      </div>`).join('');
+
+    new Chart(document.getElementById('chartComp'),{
+      type:'bar',
+      data:{labels:meses,datasets:[
+        {label:'kWh',data:consumos,backgroundColor:'#3266ad',borderRadius:3,barPercentage:.6},
+        {label:'Meta',data:Array(meses.length).fill(DB.config.metaMensal),type:'line',borderColor:'#E24B4A',borderDash:[4,4],borderWidth:1.5,pointRadius:0,fill:false,tension:0}
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:10},autoSkip:false}},y:{beginAtZero:true,ticks:{font:{size:10},callback:v=>v+''},grid:{color:'rgba(128,128,128,0.1)'},min:0,max:1800}}}
+    });
+  </script>
+</body>
+</html>

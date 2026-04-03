@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Histórico — Energia Condomínio</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-brand">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      <span>Energia Condomínio</span>
+    </div>
+    <div class="nav-links">
+      <a href="../index.html">Dashboard</a>
+      <a href="vencimentos.html">Vencimentos</a>
+      <a href="leituras.html">Leituras</a>
+      <a href="historico.html" class="active">Histórico</a>
+      <a href="insights.html">Insights</a>
+      <a href="alertas.html">Alertas</a>
+      <a href="faq.html">FAQ</a>
+    </div>
+    <button class="nav-toggle" onclick="toggleNav()">&#9776;</button>
+  </nav>
+
+  <main class="container">
+    <div class="page-header">
+      <div><h1>Histórico mensal</h1><p class="subtitle">Consumo e custos por mês</p></div>
+      <button class="btn-secondary" onclick="exportarDados()">Exportar JSON</button>
+    </div>
+
+    <div class="metrics-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+      <div class="metric-card">
+        <div class="metric-label">Média mensal</div>
+        <div class="metric-value" id="mMedia">—</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Total gasto (6 meses)</div>
+        <div class="metric-value" id="mTotal">—</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Meses acima da meta</div>
+        <div class="metric-value red" id="mAcima">—</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Consumo mensal kWh</div>
+      <div style="position:relative;height:220px"><canvas id="chartHist"></canvas></div>
+      <div class="chart-legend" style="margin-top:8px">
+        <span><span class="leg-sq" style="background:#3266ad"></span>kWh</span>
+        <span><span class="leg-sq" style="background:#E24B4A;opacity:.6"></span>Meta</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Detalhamento por mês</div>
+      <div id="listHistorico"></div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <span>Painel de Energia · Condomínio Solar das Flores</span>
+    <span><a href="faq.html">Ajuda</a></span>
+  </footer>
+
+  <script src="../js/data.js"></script>
+  <script src="../js/app.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <script>
+    const hist = DB.historico;
+    const media = Math.round(hist.reduce((a,h)=>a+h.kwh,0)/hist.length);
+    const total = hist.reduce((a,h)=>a+h.custo,0);
+    const acima = hist.filter(h=>h.kwh>DB.config.metaMensal).length;
+
+    document.getElementById('mMedia').textContent = media + ' kWh';
+    document.getElementById('mTotal').textContent = moeda(total);
+    document.getElementById('mAcima').textContent = acima + ' de ' + hist.length;
+
+    document.getElementById('listHistorico').innerHTML = [...hist].reverse().map((h,i)=>{
+      const orig = hist[hist.length-1-i];
+      const prev = hist[hist.indexOf(orig)-1];
+      let varPct='—', varCls='', varSinal='';
+      if(prev){ const diff=Math.round(((orig.kwh-prev.kwh)/prev.kwh)*100); varPct=Math.abs(diff)+'%'; varCls=diff>0?'badge-alt':'badge-ok'; varSinal=diff>0?'▲ ':'▼ '; }
+      const pct = Math.min(100,Math.round(orig.kwh/DB.config.metaMensal*100));
+      const barCls = pct>=100?'fill-red':pct>=80?'fill-amber':'fill-green';
+      return `<div class="row" style="flex-direction:column;align-items:stretch;gap:6px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div class="row-left">
+            <div class="row-title">${orig.mes} ${varPct!=='—'?`<span class="badge ${varCls}">${varSinal}${varPct}</span>`:''}</div>
+          </div>
+          <div class="row-right">
+            <div class="row-main">${orig.kwh} kWh</div>
+            <div class="row-sec">${moeda(orig.custo)}</div>
+          </div>
+        </div>
+        <div>
+          <div class="prog-labels"><span>${pct}% da meta</span></div>
+          <div class="prog-track" style="height:4px"><div class="prog-fill ${barCls}" style="width:${pct}%"></div></div>
+        </div>
+      </div>`;
+    }).join('');
+
+    new Chart(document.getElementById('chartHist'),{
+      type:'bar',
+      data:{
+        labels:hist.map(h=>h.mes),
+        datasets:[
+          {label:'kWh',data:hist.map(h=>h.kwh),backgroundColor:hist.map(h=>h.kwh>DB.config.metaMensal?'#E24B4A':'#3266ad'),borderRadius:3,barPercentage:.6},
+          {label:'Meta',data:Array(hist.length).fill(DB.config.metaMensal),type:'line',borderColor:'#E24B4A',borderDash:[4,4],borderWidth:1.5,pointRadius:0,fill:false,tension:0}
+        ]
+      },
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:10},autoSkip:false}},y:{beginAtZero:true,ticks:{font:{size:10},callback:v=>v+''},grid:{color:'rgba(128,128,128,0.1)'},min:0,max:1800}}}
+    });
+  </script>
+</body>
+</html>
